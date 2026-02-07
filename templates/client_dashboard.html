@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments - {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Welcome, {{ current_user.full_name }}!</h1>
+        <p>Manage your TV repair appointments</p>
+    </div>
+
+    <div class="dashboard-actions">
+        <a href="{{ url_for('book_appointment') }}" class="btn btn-primary btn-lg">
+            📅 Book New Appointment
+        </a>
+    </div>
+
+    <!-- Status Filter -->
+    <div class="filter-section">
+        <button class="filter-btn active" onclick="filterAppointments('all')">All</button>
+        <button class="filter-btn" onclick="filterAppointments('pending')">Pending</button>
+        <button class="filter-btn" onclick="filterAppointments('accepted')">Accepted</button>
+        <button class="filter-btn" onclick="filterAppointments('rejected')">Rejected</button>
+        <button class="filter-btn" onclick="filterAppointments('completed')">Completed</button>
+    </div>
+
+    <!-- Appointments List -->
+    {% if appointments %}
+        <div class="appointments-grid">
+            {% for appointment in appointments %}
+                <div class="appointment-card" data-status="{{ appointment.status }}">
+                    <div class="appointment-header">
+                        <h3>{{ appointment.tv_model }}</h3>
+                        <span class="status-badge status-{{ appointment.status }}">
+                            {{ appointment.status.upper() }}
+                        </span>
+                    </div>
+
+                    <div class="appointment-details">
+                        <div class="detail-row">
+                            <strong>Problem:</strong>
+                            <p>{{ appointment.problem_description[:100] }}...</p>
+                        </div>
+
+                        <div class="detail-row">
+                            <strong>Preferred Date:</strong>
+                            <p>{{ appointment.preferred_date.strftime('%d %b %Y') }}</p>
+                        </div>
+
+                        <div class="detail-row">
+                            <strong>Preferred Time:</strong>
+                            <p>{{ appointment.preferred_time }}</p>
+                        </div>
+
+                        <div class="detail-row">
+                            <strong>Requested On:</strong>
+                            <p>{{ appointment.created_at.strftime('%d %b %Y, %H:%M') }}</p>
+                        </div>
+
+                        {% if appointment.admin_notes %}
+                            <div class="detail-row admin-notes">
+                                <strong>Admin Notes:</strong>
+                                <p>{{ appointment.admin_notes }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="appointment-actions">
+                        <a href="{{ url_for('view_appointment', appointment_id=appointment.id) }}" 
+                           class="btn btn-small btn-secondary">View Details</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-data">
+            <p>📭 No appointments yet.</p>
+            <p><a href="{{ url_for('book_appointment') }}">Book your first appointment</a></p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function filterAppointments(status) {
+    const cards = document.querySelectorAll('.appointment-card');
+    const buttons = document.querySelectorAll('.filter-btn');
+
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    cards.forEach(card => {
+        if (status === 'all' || card.getAttribute('data-status') === status) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

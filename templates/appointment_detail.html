@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Details - {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="detail-box">
+        <div class="detail-header">
+            <h1>Appointment Details</h1>
+            <span class="status-badge status-{{ appointment.status }}">
+                {{ appointment.status.upper() }}
+            </span>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-section">
+                <h3>TV Information</h3>
+                <div class="detail-item">
+                    <label>TV Model:</label>
+                    <p>{{ appointment.tv_model }}</p>
+                </div>
+                <div class="detail-item">
+                    <label>Problem Description:</label>
+                    <p>{{ appointment.problem_description }}</p>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3>Appointment Schedule</h3>
+                <div class="detail-item">
+                    <label>Preferred Date:</label>
+                    <p>{{ appointment.preferred_date.strftime('%A, %d %B %Y') }}</p>
+                </div>
+                <div class="detail-item">
+                    <label>Preferred Time:</label>
+                    <p>{{ appointment.preferred_time }}</p>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3>Appointment Status</h3>
+                <div class="detail-item">
+                    <label>Status:</label>
+                    <p class="status-text status-{{ appointment.status }}">
+                        {% if appointment.status == 'pending' %}
+                            ⏳ Awaiting admin review
+                        {% elif appointment.status == 'accepted' %}
+                            ✅ Appointment confirmed
+                        {% elif appointment.status == 'rejected' %}
+                            ❌ Appointment rejected
+                        {% elif appointment.status == 'completed' %}
+                            ✓ Service completed
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="detail-item">
+                    <label>Requested On:</label>
+                    <p>{{ appointment.created_at.strftime('%d %b %Y at %H:%M') }}</p>
+                </div>
+                <div class="detail-item">
+                    <label>Last Updated:</label>
+                    <p>{{ appointment.updated_at.strftime('%d %b %Y at %H:%M') }}</p>
+                </div>
+            </div>
+
+            {% if appointment.admin_notes %}
+                <div class="detail-section admin-section">
+                    <h3>Admin Notes</h3>
+                    <div class="admin-notes-box">
+                        {{ appointment.admin_notes }}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="detail-section client-info">
+                <h3>Client Information</h3>
+                <div class="detail-item">
+                    <label>Name:</label>
+                    <p>{{ appointment.client.full_name }}</p>
+                </div>
+                <div class="detail-item">
+                    <label>Email:</label>
+                    <p>{{ appointment.client.email }}</p>
+                </div>
+                <div class="detail-item">
+                    <label>Phone:</label>
+                    <p>{{ appointment.client.phone or 'Not provided' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-actions">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Reject Appointment - {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-box">
+        <div class="form-header">
+            <h1>Reject Appointment</h1>
+            <p>Appointment #{{ appointment.id }}</p>
+        </div>
+
+        <div class="appointment-info">
+            <div class="info-item">
+                <strong>Client:</strong> {{ appointment.client.full_name }}
+            </div>
+            <div class="info-item">
+                <strong>TV Model:</strong> {{ appointment.tv_model }}
+            </div>
+            <div class="info-item">
+                <strong>Preferred Date:</strong> {{ appointment.preferred_date.strftime('%d %b %Y') }}
+            </div>
+            <div class="info-item">
+                <strong>Preferred Time:</strong> {{ appointment.preferred_time }}
+            </div>
+        </div>
+
+        <form method="POST" class="admin-form">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.admin_notes.label(class="form-label") }}
+                {% if form.admin_notes.errors %}
+                    {{ form.admin_notes(class="form-control form-control-error", rows="5", placeholder="Explain why the appointment is being rejected...") }}
+                    <div class="form-error">
+                        {% for error in form.admin_notes.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.admin_notes(class="form-control", rows="5", placeholder="Explain why the appointment is being rejected...") }}
+                {% endif %}
+                <small>This message will be sent to the client.</small>
+            </div>
+
+            <div class="form-actions">
+                {{ form.submit(class="btn btn-danger btn-lg", value="Reject Appointment") }}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-lg">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

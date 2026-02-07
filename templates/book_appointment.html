@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment - {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-box">
+        <div class="form-header">
+            <h1>Book an Appointment</h1>
+            <p>{{ shop_name }} - Professional TV Repair Service</p>
+        </div>
+
+        <form method="POST" class="appointment-form">
+            {{ form.hidden_tag() }}
+
+            <div class="form-section">
+                <h3>TV Information</h3>
+
+                <div class="form-group">
+                    {{ form.tv_model.label(class="form-label") }}
+                    {% if form.tv_model.errors %}
+                        {{ form.tv_model(class="form-control form-control-error", placeholder="e.g., Samsung 55\" Smart TV") }}
+                        <div class="form-error">
+                            {% for error in form.tv_model.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.tv_model(class="form-control", placeholder="e.g., Samsung 55\" Smart TV") }}
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.problem_description.label(class="form-label") }}
+                    {% if form.problem_description.errors %}
+                        {{ form.problem_description(class="form-control form-control-error", rows="6", placeholder="Describe the issue in detail...") }}
+                        <div class="form-error">
+                            {% for error in form.problem_description.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.problem_description(class="form-control", rows="6", placeholder="Describe the issue in detail...") }}
+                    {% endif %}
+                    <small>Please be as detailed as possible to help us understand your issue better.</small>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Preferred Date & Time</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        {{ form.preferred_date.label(class="form-label") }}
+                        {% if form.preferred_date.errors %}
+                            {{ form.preferred_date(class="form-control form-control-error") }}
+                            <div class="form-error">
+                                {% for error in form.preferred_date.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.preferred_date(class="form-control") }}
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.preferred_time.label(class="form-label") }}
+                        {% if form.preferred_time.errors %}
+                            {{ form.preferred_time(class="form-control form-control-error", placeholder="14:30") }}
+                            <div class="form-error">
+                                {% for error in form.preferred_time.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.preferred_time(class="form-control", placeholder="14:30") }}
+                        {% endif %}
+                        <small>Format: HH:MM (24-hour)</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section info-box">
+                <h4>ℹ️ Important Information</h4>
+                <ul>
+                    <li>Your appointment request will be reviewed by our admin team</li>
+                    <li>You will be contacted to confirm the appointment</li>
+                    <li>Please provide accurate contact information</li>
+                    <li>Our service hours are 9:00 AM to 6:00 PM (Monday-Saturday)</li>
+                </ul>
+            </div>
+
+            <div class="form-actions">
+                {{ form.submit(class="btn btn-primary btn-lg") }}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-lg">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

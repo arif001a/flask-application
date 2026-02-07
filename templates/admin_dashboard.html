@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <div class="admin-header">
+        <h1>Admin Dashboard</h1>
+        <p>Manage appointment requests</p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <span class="stat-number">{{ pending|length }}</span>
+            <span class="stat-label">Pending</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ accepted|length }}</span>
+            <span class="stat-label">Accepted</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ rejected|length }}</span>
+            <span class="stat-label">Rejected</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ completed|length }}</span>
+            <span class="stat-label">Completed</span>
+        </div>
+    </div>
+
+    <!-- Pending Appointments Section -->
+    <section class="admin-section">
+        <h2>⏳ Pending Appointments</h2>
+        {% if pending %}
+            <div class="appointments-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client Name</th>
+                            <th>TV Model</th>
+                            <th>Problem</th>
+                            <th>Preferred Date</th>
+                            <th>Time</th>
+                            <th>Requested</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in pending %}
+                            <tr>
+                                <td>#{{ apt.id }}</td>
+                                <td>{{ apt.client.full_name }}</td>
+                                <td>{{ apt.tv_model }}</td>
+                                <td>{{ apt.problem_description[:50] }}...</td>
+                                <td>{{ apt.preferred_date.strftime('%d %b %Y') }}</td>
+                                <td>{{ apt.preferred_time }}</td>
+                                <td>{{ apt.created_at.strftime('%d %b, %H:%M') }}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <form method="POST" action="{{ url_for('accept_appointment', appointment_id=apt.id) }}" style="display:inline;">
+                                            <button type="submit" class="btn btn-small btn-success" onclick="return confirm('Accept this appointment?')">✓ Accept</button>
+                                        </form>
+                                        <a href="{{ url_for('reject_appointment', appointment_id=apt.id) }}" class="btn btn-small btn-danger">✕ Reject</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="no-data">No pending appointments</p>
+        {% endif %}
+    </section>
+
+    <!-- Accepted Appointments Section -->
+    <section class="admin-section">
+        <h2>✅ Accepted Appointments</h2>
+        {% if accepted %}
+            <div class="appointments-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client Name</th>
+                            <th>TV Model</th>
+                            <th>Preferred Date</th>
+                            <th>Time</th>
+                            <th>Accepted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in accepted %}
+                            <tr>
+                                <td>#{{ apt.id }}</td>
+                                <td>{{ apt.client.full_name }} <br><small>{{ apt.client.phone }}</small></td>
+                                <td>{{ apt.tv_model }}</td>
+                                <td>{{ apt.preferred_date.strftime('%d %b %Y') }}</td>
+                                <td>{{ apt.preferred_time }}</td>
+                                <td>{{ apt.updated_at.strftime('%d %b') }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('complete_appointment', appointment_id=apt.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-small btn-info" onclick="return confirm('Mark as completed?')">✓ Complete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="no-data">No accepted appointments</p>
+        {% endif %}
+    </section>
+
+    <!-- Rejected Appointments Section -->
+    <section class="admin-section">
+        <h2>❌ Rejected Appointments</h2>
+        {% if rejected %}
+            <div class="appointments-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client Name</th>
+                            <th>TV Model</th>
+                            <th>Rejected Date</th>
+                            <th>Admin Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in rejected %}
+                            <tr>
+                                <td>#{{ apt.id }}</td>
+                                <td>{{ apt.client.full_name }}</td>
+                                <td>{{ apt.tv_model }}</td>
+                                <td>{{ apt.updated_at.strftime('%d %b %Y') }}</td>
+                                <td>{{ apt.admin_notes or '-' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="no-data">No rejected appointments</p>
+        {% endif %}
+    </section>
+
+    <!-- Completed Appointments Section -->
+    <section class="admin-section">
+        <h2>✓ Completed Appointments</h2>
+        {% if completed %}
+            <div class="appointments-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client Name</th>
+                            <th>TV Model</th>
+                            <th>Completed Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in completed %}
+                            <tr>
+                                <td>#{{ apt.id }}</td>
+                                <td>{{ apt.client.full_name }}</td>
+                                <td>{{ apt.tv_model }}</td>
+                                <td>{{ apt.updated_at.strftime('%d %b %Y') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="no-data">No completed appointments</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
